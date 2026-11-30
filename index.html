@@ -27,7 +27,6 @@ window.gcFetch=(function(){var q=[],run=0,MAX=4;
 }
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;
   background-image:radial-gradient(ellipse at 50% -10%,rgba(215,25,42,.35),transparent 60%)}
-.ev-poster{display:block;width:100%;max-width:340px;height:auto;margin:10px 0 2px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #shell{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:24px 56px;display:flex;flex-direction:column;gap:26px}
 /* tablet (iPad): tutto più grande */
 @media (pointer:coarse) and (min-width:700px){#shell{zoom:1.15}}
@@ -396,7 +395,7 @@ textarea{min-height:80px;resize:vertical}
     var off=!!e.cancelled;
     return '<article id="ev-'+esc(e.id)+'" class="ev'+(isToday?' today':'')+(off?' cancelled':(e.alert?' has-alert':''))+'"><div class="stub">'+stub(e)+(off?'<span class="stamp">ANNULLATO</span>':'')+'</div><div class="body">'+
       (isToday?'<span class="tag">Oggi</span>':'')+
-      '<div class="title-row"><img class="ev-logo" src="'+LOGO_SRC+'" alt="Abracadown" width="48" height="48"><h4>'+esc(e.title)+'</h4></div>'+(e.img&&!off?'<img class="ev-img" src="'+e.img+'" alt="">':'')+(off?'<div class="cancel-box"><span class="x" aria-hidden="true">✕</span><span>'+esc(typeof e.cancelled==='string'?e.cancelled:'Evento annullato')+'</span></div>':alertBox(e))+chips(e,true)+(e.img&&!off?'<img class="ev-poster" src="'+esc(e.img)+'" alt="Locandina di '+esc(e.title)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+(e.note&&!off?noteHtml(e.note):'')+(off?'':mapLink(e)+attendees(e))+ed+'</div></article>';
+      '<div class="title-row"><img class="ev-logo" src="'+LOGO_SRC+'" alt="Abracadown" width="48" height="48"><h4>'+esc(e.title)+'</h4></div>'+(e.img&&!off?'<img class="ev-img" src="'+e.img+'" alt="">':'')+(off?'<div class="cancel-box"><span class="x" aria-hidden="true">✕</span><span>'+esc(typeof e.cancelled==='string'?e.cancelled:'Evento annullato')+'</span></div>':alertBox(e))+chips(e,true)+(e.note&&!off?noteHtml(e.note):'')+(off?'':mapLink(e)+attendees(e))+ed+'</div></article>';
   }
 
   var pastN=-1;setInterval(function(){try{var n=STATE.events.filter(isPast).length;if(pastN>=0&&n!==pastN)render()}catch(_){}},120000);
