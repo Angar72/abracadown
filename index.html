@@ -638,6 +638,7 @@ textarea{min-height:80px;resize:vertical}
 
   // impagina il testo degli avvisi: righe "• Nome: ..." come schede colorate, "TITOLO:" evidenziato, date in grassetto
   var AVC=['#B3121F','#1F5FA8','#2E7D32','#6A1B9A','#C2410C','#00695C','#AD1457','#5D4037','#0277BD','#7B8B00','#283593'];
+  function lk(x){return esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#ffe08a;text-decoration:underline">$1</a>')}
   function fmtAv(t){
     var out=[], list=[], n=0;
     function flush(){ if(list.length){out.push('<ul class="av-list">'+list.join('')+'</ul>');list=[]} }
@@ -647,7 +648,7 @@ textarea{min-height:80px;resize:vertical}
       if(/^[•\-]\s*/.test(l)){
         l=l.replace(/^[•\-]\s*/,'');
         var m=/^([^:]{1,40}):\s*(.*)$/.exec(l), c=AVC[n++%AVC.length];
-        list.push('<li style="border-left-color:'+c+'">'+(m?'<span class="av-k" style="background:'+c+'">'+esc(m[1])+'</span> <span class="av-v">'+esc(m[2])+'</span>':'<span class="av-v">'+esc(l)+'</span>')+'</li>');
+        list.push('<li style="border-left-color:'+c+'">'+(m?'<span class="av-k" style="background:'+c+'">'+esc(m[1])+'</span> <span class="av-v">'+lk(m[2])+'</span>':'<span class="av-v">'+lk(l)+'</span>')+'</li>');
         return;
       }
       flush();
