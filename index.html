@@ -1044,7 +1044,7 @@ textarea{min-height:80px;resize:vertical}
     var bp=card.querySelector('.xm-play'),bn=card.querySelector('.xm-next'),lt=card.querySelector('.xm-title');
     function load(i){cur=(i+TR.length)%TR.length;triedOgg=false;au.src=TR[cur].mp3}
     var ducked=false;
-    function go(){if(ducked)return;var q=au.play();if(q&&q.catch)q.catch(function(){})}
+    function go(){if(ducked||document.visibilityState==='hidden')return;var q=au.play();if(q&&q.catch)q.catch(function(){})}
     // quando parla Giulia nel video la musica si ferma e poi riprende
     window.xmDuck=function(on){if(on===ducked)return;ducked=on;if(on)au.pause();else if(playing)go()};
     au.addEventListener('ended',function(){fails=0;load(cur+1);if(playing)go()});
@@ -1060,6 +1060,10 @@ textarea{min-height:80px;resize:vertical}
     var off=false;try{off=localStorage.getItem('abracadown-xm-off')==='1'}catch(_){}
     window.xmUnlock=function(){try{var m=au.muted;au.muted=true;var q=au.play();if(q&&q.then)q.then(function(){if(!playing)au.pause();au.muted=m}).catch(function(){au.muted=m})}catch(_){}};
     window.xmStart=function(){if(!playing&&!off)bp.onclick()};
+    // appena si esce dal calendario (altra app, schermata Home, schermo spento) musica e video si fermano; al rientro la musica riprende
+    var hush=function(){try{au.pause()}catch(_){}Array.prototype.forEach.call(document.querySelectorAll('video'),function(v){try{if(!v.muted)v.pause()}catch(_){}})};
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')hush();else if(playing)go()});
+    window.addEventListener('pagehide',hush);window.addEventListener('blur',function(){if(document.visibilityState==='hidden')hush()});
     var auto=function(ev){if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.xmas-music'))return;if(window.spotGesture){if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#spot'))return;window.spotGesture();['pointerdown','touchend','keydown','click'].forEach(function(e){document.removeEventListener(e,auto,true)});return}['pointerdown','touchend','keydown','click'].forEach(function(ev){document.removeEventListener(ev,auto,true)});if(!playing&&!off)bp.onclick()};
     if(!off)['pointerdown','touchend','keydown','click'].forEach(function(ev){document.addEventListener(ev,auto,true)});
   }
