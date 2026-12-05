@@ -789,7 +789,7 @@ textarea{min-height:80px;resize:vertical}
     var lim=function(x){return x.only&&!(x.onlyUntil&&new Date()>=new Date(x.onlyUntil))&&MATCH_ID!=='ADMIN'&&x.only.indexOf(myWho())<0};
     if(lim(sp)&&STATE.spotPrev&&!lim(STATE.spotPrev)&&!(STATE.spotPrev.until2&&new Date()>=new Date(STATE.spotPrev.until2)))sp=STATE.spotPrev;
     // nuovo video di Natale (elfo + Giulia): l'amministratore lo vede subito, tutti gli altri dal 5/12 ore 18
-    var NAT3={url:'media/giulia-natale4.mp4',poster:'media/giulia-natale3.jpg',at:new Date(2026,11,5,18,0,0)};
+    var NAT3={url:'media/giulia-natale5.mp4',poster:'media/giulia-natale3.jpg',at:new Date(2026,11,5,18,0,0)};
     if(MATCH_ID==='ADMIN'||new Date()>=NAT3.at){var s3={};for(var k3 in sp)s3[k3]=sp[k3];s3.url=NAT3.url;s3.poster=NAT3.poster;s3.alpha=false;s3.id='natale3';s3.only=null;sp=s3}
     var t=todayD(); var now=new Date(); var endOk=!sp.untilTime||t<parse(sp.until)||(now.getHours()*60+now.getMinutes())<(+sp.untilTime.split(':')[0]*60+ +sp.untilTime.split(':')[1]); if(t<parse(sp.from)||t>parse(sp.until)||!endOk){var o=$('spot');if(o)o.remove();host.hidden=false;return}
     if(lim(sp)){var o2=$('spot');if(o2)o2.remove();host.hidden=false;return}
