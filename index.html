@@ -834,11 +834,11 @@ textarea{min-height:80px;resize:vertical}
     }).catch(function(){})}
   }
 
-  // AUGURI DEI RAGAZZI: secondo video, sotto quello di Natale. Dal 6/12 (mezzanotte) per una settimana; l'amministratore lo vede subito.
+  // AUGURI DEI RAGAZZI: secondo video, sotto quello di Natale. Dal 6/12 (mezzanotte) per una settimana, per tutti (anche l'amministratore).
   // Non parte da solo: si avvia solo toccandolo, sempre dall'inizio e con l'audio.
   var RAGAZZI={id:'ragazzi1',url:'media/auguri-ragazzi.mp4',poster:'media/auguri-ragazzi.jpg',from:new Date(2026,11,6,0,0,0),until:new Date(2026,11,14,0,0,0)};
   function ragazziUI(){
-    var now=new Date(); if(!(MATCH_ID==='ADMIN'||(now>=RAGAZZI.from&&now<RAGAZZI.until))){var o=$('ragazzi');if(o)o.remove();return}
+    var now=new Date(); if(!(now>=RAGAZZI.from&&now<RAGAZZI.until)){var o=$('ragazzi');if(o)o.remove();return}
     if($('ragazzi'))return;
     var host=document.querySelector('.host'); var ref=$('spot')||host; if(!ref)return;
     var sec=document.createElement('section'); sec.id='ragazzi'; sec.className='spot ragazzi';
