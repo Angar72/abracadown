@@ -146,6 +146,7 @@ h1{font-family:var(--display);font-size:clamp(32px,8.5vw,54px);line-height:.95;l
 .spot-alpha .sa-box{position:relative;width:100%;max-width:900px;margin:0 auto;aspect-ratio:16/9}
 .spot-alpha .sa-box video{position:absolute;inset:0;width:100%;height:100%;opacity:.01;border:0;border-radius:0;box-shadow:none;background:transparent;max-height:none;pointer-events:none}
 .spot-alpha canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+.spot-first{position:absolute;inset:0;margin:0;width:100%;border:0;border-radius:16px;background:rgba(10,4,6,.45);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:18px;cursor:pointer;text-shadow:0 2px 6px rgba(0,0,0,.6)}.spot-first span{display:flex;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;background:var(--gold);color:#120607;font-size:34px;padding-left:6px;box-shadow:0 4px 16px rgba(0,0,0,.5)}.spot-first small{font-size:14px;font-weight:600;opacity:.9}
 .spot-alpha .spot-audio{position:relative;left:auto;top:auto;transform:none;display:table;margin:8px auto 0}
 .spot .spot-text{display:table;margin:8px auto 0;padding:7px 16px;font-size:17px;background:rgba(6,14,36,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:999px;color:#ffe08a;text-shadow:0 1px 3px #000;box-shadow:0 0 0 1px rgba(246,185,43,.35)}
 @media (max-aspect-ratio:1/1){.spot-alpha{overflow:hidden}.spot-alpha .sa-box{width:130%;margin-left:-15%;max-width:none}}
@@ -809,7 +810,13 @@ textarea{min-height:80px;resize:vertical}
     var fatto=function(){if(!first)return;first=false;window.spotGesture=null;try{localStorage.setItem(SK,'1')}catch(_){}if(window.xmStart)window.xmStart()};
     if(first){
       window.spotGesture=function(){if(!first)return false;if(window.xmUnlock)window.xmUnlock();if(v.muted){v.muted=false;v.currentTime=0}var q=v.play();if(q&&q.catch)q.catch(function(){});if(b.parentNode)b.remove();return true};
-      v.muted=false;var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var p2=v.play();if(p2&&p2.catch)p2.catch(function(){})});
+      // la prima volta: copertina con un grande tasto; al primo tocco (sul tasto o ovunque) il video parte dall'inizio CON l'audio
+      // (i telefoni non permettono l'audio senza un tocco: così nessuno vede il video partire muto)
+      var ov=document.createElement('button');ov.type='button';ov.className='spot-first';ov.innerHTML='<span>▶</span>Tocca per vedere Giulia<small>con l’audio 🔊</small>';
+      sec.appendChild(ov);if(b.parentNode)b.remove();
+      var g0=window.spotGesture;window.spotGesture=function(){if(ov.parentNode)ov.remove();return g0()};
+      ov.onclick=function(e){e.stopPropagation();if(window.spotGesture)window.spotGesture()};
+      v.addEventListener('play',function(){if(!v.muted&&ov.parentNode)ov.remove()});
       v.addEventListener('ended',fatto);
     } else b.textContent='🔊 Tocca per rivedere Giulia';
     spotLog(sp,v,b);
