@@ -146,6 +146,7 @@ h1{font-family:var(--display);font-size:clamp(32px,8.5vw,54px);line-height:.95;l
 .spot-alpha .sa-box{position:relative;width:100%;max-width:900px;margin:0 auto;aspect-ratio:16/9}
 .spot-alpha .sa-box video{position:absolute;inset:0;width:100%;height:100%;opacity:.01;border:0;border-radius:0;box-shadow:none;background:transparent;max-height:none;pointer-events:none}
 .spot-alpha canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+.ragazzi{margin-top:18px}.ragazzi-tit{text-align:center;margin:0 0 10px;font-size:1.25rem;color:var(--gold)}
 .spot-first{position:absolute;inset:0;margin:0;width:100%;border:0;border-radius:16px;background:rgba(10,4,6,.45);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:18px;cursor:pointer;text-shadow:0 2px 6px rgba(0,0,0,.6)}.spot-first span{display:flex;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;background:var(--gold);color:#120607;font-size:34px;padding-left:6px;box-shadow:0 4px 16px rgba(0,0,0,.5)}.spot-first small{font-size:14px;font-weight:600;opacity:.9}
 .spot-alpha .spot-audio{position:relative;left:auto;top:auto;transform:none;display:table;margin:8px auto 0}
 .spot .spot-text{display:table;margin:8px auto 0;padding:7px 16px;font-size:17px;background:rgba(6,14,36,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:999px;color:#ffe08a;text-shadow:0 1px 3px #000;box-shadow:0 0 0 1px rgba(246,185,43,.35)}
@@ -629,7 +630,7 @@ textarea{min-height:80px;resize:vertical}
     $('moved-ok').onclick=function(){try{localStorage.setItem('abracadown-nuovo-ok','1')}catch(_){}d.remove()};
   }
   function showContent(){
-    $('shell').classList.remove('locked');$('gate').hidden=true;render();movedBanner();avvisiUI();bdayUI();spotUI();festaUI();nataleUI();
+    $('shell').classList.remove('locked');$('gate').hidden=true;render();movedBanner();avvisiUI();bdayUI();spotUI();ragazziUI();festaUI();nataleUI();
     var v=$('giulia-video');if(v){var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})}
   }
   var MATCH_ID=null, KEKEY=null;
@@ -833,6 +834,23 @@ textarea{min-height:80px;resize:vertical}
     }).catch(function(){})}
   }
 
+  // AUGURI DEI RAGAZZI: secondo video, sotto quello di Natale. Dal 6/12 (mezzanotte) per una settimana; l'amministratore lo vede subito.
+  // Non parte da solo: si avvia solo toccandolo, sempre dall'inizio e con l'audio.
+  var RAGAZZI={id:'ragazzi1',url:'media/auguri-ragazzi.mp4',poster:'media/auguri-ragazzi.jpg',from:new Date(2026,11,6,0,0,0),until:new Date(2026,11,14,0,0,0)};
+  function ragazziUI(){
+    var now=new Date(); if(!(MATCH_ID==='ADMIN'||(now>=RAGAZZI.from&&now<RAGAZZI.until))){var o=$('ragazzi');if(o)o.remove();return}
+    if($('ragazzi'))return;
+    var host=document.querySelector('.host'); var ref=$('spot')||host; if(!ref)return;
+    var sec=document.createElement('section'); sec.id='ragazzi'; sec.className='spot ragazzi';
+    sec.innerHTML='<h2 class="ragazzi-tit">🎁 Tanti auguri dai ragazzi di Abracadown</h2><div style="position:relative"><video src="'+RAGAZZI.url+'" poster="'+RAGAZZI.poster+'" playsinline preload="metadata" aria-label="Tanti auguri dai ragazzi di Abracadown"></video>'+
+      '<button type="button" class="spot-first"><span>▶</span>Tocca per guardare<small>con l’audio 🔊</small></button></div>';
+    ref.parentNode.insertBefore(sec,ref.nextSibling);
+    var v=sec.querySelector('video'), ov=sec.querySelector('.spot-first');
+    ov.onclick=function(e){e.stopPropagation();ov.remove();v.controls=true;v.muted=false;v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){})};
+    spotLog(RAGAZZI,v,null);
+    var duck=function(){var on=!v.muted&&!v.paused&&!v.ended;if(window.xmDuck)window.xmDuck(on)};
+    ['play','playing','pause','ended','volumechange'].forEach(function(e){v.addEventListener(e,duck)});
+  }
   // NATALE: addobbi animati (neve, lucine, albero con conto alla rovescia).
   // Fino al 5 dicembre li vedono solo l'amministratore, Alice e Tonia; dal 6 dicembre tutti, fino all'Epifania.
   var XMAS={from:'2026-11-24',publicFrom:'2026-12-05',publicAt:new Date(2026,11,5,18,0,0),until:'2027-01-06',preview:['alice','tonia','francesco','oasipark','danilo','vincenzo','paolo','ottorino']};
@@ -1189,15 +1207,18 @@ textarea{min-height:80px;resize:vertical}
           var d=document.createElement('div');d.style.marginTop='14px';d.id='adm-xmas';
           d.innerHTML=(pub?'<h3 style="margin:0 0 6px">🎄 Nuovo calendario di Natale</h3><p style="margin:0 0 8px"><strong>Visto da '+w.length+' famiglie su '+pf.length+'</strong> (dal 5 dicembre ore 18)</p>':'<h3 style="margin:0 0 6px">🎄 Anteprima di Natale vista da</h3>')+(w.length?'<ul class="acc-list">'+w.map(function(r){return '<li><span>'+esc(r.n)+'</span><span class="acc-yes">vista ✓</span></li>'}).join('')+'</ul>':'<p style="margin:0">Nessuno ancora.</p>');
           var old=$('adm-xmas');if(old)old.remove();$('adm-list').parentNode.insertBefore(d,$('adm-list').nextSibling)})})();
-      var sp=STATE.spot; if(sp&&todayD()<=new Date(parse(sp.until).getTime()+2*864e5)){var sid=(sp.id||sp.from||'spot').replace(/[^a-z0-9-]/gi,'');
+      // chi ha guardato i video di Giulia: auguri di Natale e auguri dei ragazzi (visti, quante volte, con audio)
+      var vstat=function(sid,title,elid,after){
         var q=function(kind,x){return gcFetch('https://'+window.GC_SITE+'.goatcounter.com/counter/'+encodeURIComponent(kind+'-'+sid+'-'+x.p.replace(/^accesso-/,''))+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){return j?f(j.count):0}).catch(function(){return 0})};
-        Promise.all(fam.filter(function(x){return !sp.only||(sp.onlyUntil&&new Date()>=new Date(sp.onlyUntil))||sp.only.indexOf(x.p.replace(/^accesso-/,''))>=0}).map(function(x){return Promise.all([q('spotvisto',x),q('spotaudio',x),q('spotvolte',x)]).then(function(a){return {n:x.n,v:a[0]||a[2],a:a[1],k:a[2]}})})).then(function(rs){
-          var w=rs.filter(function(r){return r.v||r.a});
+        return Promise.all(fam.map(function(x){return Promise.all([q('spotvisto',x),q('spotaudio',x),q('spotvolte',x)]).then(function(a){return {n:x.n,v:a[0]||a[2],a:a[1],k:a[2]}})})).then(function(rs){
+          var w=rs.filter(function(r){return r.v||r.a}), no=rs.filter(function(r){return !(r.v||r.a)});
           var d=document.createElement('div'); d.style.marginTop='14px';
-          d.innerHTML='<h3 style="margin:0 0 6px">🎬 Chi ha guardato il video di Giulia</h3>'+(w.length?'<ul class="acc-list">'+w.map(function(r){return '<li><span>'+esc(r.n)+'</span><span class="acc-yes">'+(r.k?r.k+(r.k===1?' volta':' volte'):(r.v?'visto':''))+(r.v&&r.a?' · ':'')+(r.a?'🔊 con audio':'')+'</span></li>'}).join('')+'</ul>':'<p style="margin:0">Nessuno ancora.</p>');
-          var old=$('adm-spot');if(old)old.remove();d.id='adm-spot';$('adm-list').parentNode.insertBefore(d,$('adm-list').nextSibling);
+          d.innerHTML='<h3 style="margin:0 0 6px">'+title+'</h3><p style="margin:0 0 8px"><strong>Visto da '+w.length+' famiglie su '+rs.length+'</strong></p>'+(w.length?'<ul class="acc-list">'+w.map(function(r){return '<li><span>'+esc(r.n)+'</span><span class="acc-yes">'+(r.k?r.k+(r.k===1?' volta':' volte'):(r.v?'visto':''))+(r.v&&r.a?' · ':'')+(r.a?'🔊 con audio':'')+'</span></li>'}).join('')+'</ul>':'<p style="margin:0">Nessuno ancora.</p>')+
+            (no.length?'<details><summary>Non ancora ('+no.length+')</summary><ul class="acc-list">'+no.map(function(r){return '<li><span>'+esc(r.n)+'</span></li>'}).join('')+'</ul></details>':'');
+          var old=$(elid);if(old)old.remove();d.id=elid;var ref=$(after)||$('adm-list');ref.parentNode.insertBefore(d,ref.nextSibling);
         });
-      }
+      };
+      vstat('natale3','🎬 Auguri di Natale di Giulia','adm-spot','adm-list').then(function(){return vstat('ragazzi1','🎁 Tanti auguri dai ragazzi di Abracadown','adm-ragazzi','adm-spot')});
     }).catch(function(){box.hidden=true});
   }
   // solo sul sito indipendente: registra su GoatCounter quale famiglia è entrata (mai il codice amministratore)
