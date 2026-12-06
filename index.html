@@ -447,7 +447,7 @@ textarea{min-height:80px;resize:vertical}
     } else if(st&&typeof st.clicks==='number'&&st.clicks>0){
       sh='<div class="stats"><span class="stats-n">'+st.clicks.toLocaleString('it-IT')+'</span><span>volte aperto il calendario dal link'+(st.at?' <small>(dato del '+esc(st.at)+')</small>':'')+'</span></div>';
     }
-    $('foot').innerHTML=sh+'<div>Ultimo aggiornamento: '+u.getDate()+' '+MONTHS[u.getMonth()]+' '+u.getFullYear()+'.</div>';
+    $('foot').innerHTML=sh+'<div>Ultimo aggiornamento: '+u.getDate()+' '+MONTHS[u.getMonth()]+' '+u.getFullYear()+'.</div>'+'<div style="margin-top:6px"><a href="#" id="pv-link" style="color:inherit;text-decoration:underline">🔒 Privacy e i tuoi diritti</a></div>';
     $('toolbar').hidden=!canEdit;
     $('btn-wa').hidden=!(canEdit&&sampleNs);
   }
@@ -630,8 +630,31 @@ textarea{min-height:80px;resize:vertical}
     $('moved-ok').onclick=function(){try{localStorage.setItem('abracadown-nuovo-ok','1')}catch(_){}d.remove()};
   }
   function showContent(){
-    $('shell').classList.remove('locked');$('gate').hidden=true;render();movedBanner();avvisiUI();bdayUI();spotUI();ragazziUI();festaUI();nataleUI();
+    $('shell').classList.remove('locked');$('gate').hidden=true;render();movedBanner();avvisiUI();bdayUI();spotUI();ragazziUI();festaUI();nataleUI();privacyUI();
     var v=$('giulia-video');if(v){var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})}
+  }
+
+  // INFORMATIVA PRIVACY: avviso una tantum + testo completo dal link in fondo alla pagina
+  var PV_TEXT='<h3 style="margin:0 0 8px">🔒 Privacy del calendario Abracadown</h3>'+
+    '<p><strong>Cosa registriamo.</strong> Solo per organizzare meglio le attività, il calendario conta in modo anonimo, legato al codice personale di ogni famiglia: quante volte si entra nel calendario, quali avvisi sono stati letti, se sono stati visti i video di Giulia e il calendario di Natale.</p>'+
+    '<p><strong>Cosa non registriamo.</strong> Numeri di telefono, posizione, indirizzi o altri dati personali. Non ci sono cookie pubblicitari e i dati non vengono venduti né ceduti a nessuno.</p>'+
+    '<p><strong>Chi vede i dati.</strong> Solo l\'organizzazione del calendario. I conteggi sono gestiti con GoatCounter, un servizio di statistiche che non salva gli indirizzi IP.</p>'+
+    '<p><strong>Consenso.</strong> Entrando e usando il calendario con il proprio codice si accetta questo conteggio degli accessi.</p>'+
+    '<p><strong>I tuoi diritti.</strong> In ogni momento puoi chiedere quali dati sono legati al tuo codice, chiederne la cancellazione oppure opporti al conteggio: in quel caso disattiviamo il tuo codice o smettiamo di contarlo. Basta scrivere all\'organizzazione (Toni) sul gruppo o in privato.</p>';
+  function pvOpen(){var ov=document.createElement('div');ov.className='pv-modal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+    ov.innerHTML='<div class="pv-in">'+PV_TEXT+'<button type="button" class="pv-ok">Ho capito</button></div>';
+    document.body.appendChild(ov);ov.querySelector('.pv-ok').onclick=function(){ov.remove()};ov.onclick=function(e){if(e.target===ov)ov.remove()}}
+  function privacyUI(){
+    if(!$('pv-css')){var st=document.createElement('style');st.id='pv-css';st.textContent='.pv-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.pv-in{background:#0e1636;color:#fff7e8;border:1px solid rgba(232,198,106,.6);border-radius:16px;max-width:520px;max-height:85vh;overflow:auto;padding:18px 20px;font-size:15px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.5)}.pv-in p{margin:0 0 10px}.pv-in h3{color:#ffe08a}.pv-ok{display:block;margin:12px auto 0;background:#f6b92b;color:#1a1200;border:0;border-radius:999px;padding:10px 26px;font-weight:800;font-size:15px;cursor:pointer}.pv-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:55;max-width:620px;margin:0 auto;background:rgba(14,22,54,.96);color:#fff7e8;border:1px solid rgba(232,198,106,.6);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.5)}.pv-bar a{color:#ffe08a}.pv-bar button{margin-top:8px;background:#f6b92b;color:#1a1200;border:0;border-radius:999px;padding:7px 18px;font-weight:800;cursor:pointer}';document.head.appendChild(st)}
+    document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#pv-link');if(a){e.preventDefault();pvOpen()}});
+    if(MATCH_ID==='ADMIN')return;
+    var k='abracadown-privacy-v1',seen=false;try{seen=localStorage.getItem(k)==='1'}catch(_){}
+    if(seen||$('pv-bar'))return;
+    var b=document.createElement('div');b.className='pv-bar';b.id='pv-bar';
+    b.innerHTML='🔒 <strong>Privacy:</strong> per organizzare meglio le attività il calendario conta in forma anonima gli accessi, gli avvisi letti e i video visti. Usando il calendario accetti questo conteggio. <a href="#" id="pv-more">Leggi i tuoi diritti</a><br><button type="button">Ho capito</button>';
+    document.body.appendChild(b);
+    b.querySelector('#pv-more').onclick=function(e){e.preventDefault();pvOpen()};
+    b.querySelector('button').onclick=function(){b.remove();try{localStorage.setItem(k,'1')}catch(_){}};
   }
   var MATCH_ID=null, KEKEY=null;
   // pannello riservato all'amministratore: accessi per famiglia letti da GoatCounter
