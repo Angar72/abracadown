@@ -647,7 +647,8 @@ textarea{min-height:80px;resize:vertical}
   function privacyUI(){
     if(!$('pv-css')){var st=document.createElement('style');st.id='pv-css';st.textContent='.pv-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.pv-in{background:#0e1636;color:#fff7e8;border:1px solid rgba(232,198,106,.6);border-radius:16px;max-width:520px;max-height:85vh;overflow:auto;padding:18px 20px;font-size:15px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.5)}.pv-in p{margin:0 0 10px}.pv-in h3{color:#ffe08a}.pv-ok{display:block;margin:12px auto 0;background:#f6b92b;color:#1a1200;border:0;border-radius:999px;padding:10px 26px;font-weight:800;font-size:15px;cursor:pointer}.pv-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:55;max-width:620px;margin:0 auto;background:rgba(14,22,54,.96);color:#fff7e8;border:1px solid rgba(232,198,106,.6);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.5)}.pv-bar a{color:#ffe08a}.pv-bar button{margin-top:8px;background:#f6b92b;color:#1a1200;border:0;border-radius:999px;padding:7px 18px;font-weight:800;cursor:pointer}';document.head.appendChild(st)}
     document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#pv-link');if(a){e.preventDefault();pvOpen()}});
-    if(MATCH_ID==='ADMIN')return;
+    // chi aveva già il codice ha dato l'assenso entrando: l'avviso compare solo ai nuovi codici (lista pvAsk)
+    if(MATCH_ID==='ADMIN'||!STATE||(STATE.pvAsk||[]).indexOf(myWho())<0)return;
     var k='abracadown-privacy-v1',seen=false;try{seen=localStorage.getItem(k)==='1'}catch(_){}
     if(seen||$('pv-bar'))return;
     var b=document.createElement('div');b.className='pv-bar';b.id='pv-bar';
