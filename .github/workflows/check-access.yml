@@ -1,0 +1,22 @@
+name: Controllo accessi
+
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: "Contatori da leggere, separati da virgola"
+        required: true
+
+jobs:
+  leggi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Legge i contatori
+        env:
+          PATHS: ${{ inputs.paths }}
+        run: |
+          IFS=',' read -ra P <<< "$PATHS"
+          for p in "${P[@]}"; do
+            c=$(curl -s "https://abracadown.goatcounter.com/counter/${p}.json" | sed -n 's/.*"count":"\{0,1\}\([0-9 .]*\).*/\1/p' | tr -d ' .')
+            echo "RISULTATO ${p}=${c:-0}"
+          done
