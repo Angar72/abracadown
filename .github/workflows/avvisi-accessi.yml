@@ -1,0 +1,48 @@
+name: Avvisi nuovi accessi
+
+# Controlla ogni 30 minuti se le persone in elenco sono entrate nel calendario
+# e manda una notifica sul telefono di Toni (app ntfy) una sola volta per persona.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency: avvisi-accessi
+
+env:
+  TOPIC: abracadown-toni-06faf834da1d
+  # contatore:nome da mostrare
+  WATCH: "accesso-sandro:Sandro,accesso-roberto:Roberto (Anffas)"
+
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Legge lo stato delle notifiche già mandate
+        run: |
+          git clone -q --depth 1 --branch notifiche "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" stato 2>/dev/null || (mkdir stato && cd stato && git init -q -b notifiche)
+          touch stato/inviati.txt
+      - name: Controlla i contatori e avvisa
+        run: |
+          cd stato
+          IFS=',' read -ra W <<< "$WATCH"
+          nuovi=0
+          for w in "${W[@]}"; do
+            p="${w%%:*}"; n="${w#*:}"
+            grep -qx "$p" inviati.txt && continue
+            c=$(curl -s "https://abracadown.goatcounter.com/counter/${p}.json" | sed -n 's/.*"count":"\{0,1\}\([0-9 .]*\).*/\1/p' | tr -d ' .')
+            c=${c:-0}
+            echo "$p=$c"
+            if [ "$c" -gt 0 ]; then
+              curl -s -H "Title: Calendario Abracadown" -H "Tags: christmas_tree" -d "✅ $n è entrato nel calendario ($c accessi)" "https://ntfy.sh/$TOPIC" > /dev/null
+              echo "$p" >> inviati.txt; nuovi=1
+            fi
+          done
+          if [ "$nuovi" = 1 ]; then
+            git config user.name "abracadown-bot"; git config user.email "bot@users.noreply.github.com"
+            git add inviati.txt && git commit -qm "notifiche inviate"
+            git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" notifiche
+          fi
