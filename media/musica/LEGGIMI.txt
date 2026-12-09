@@ -1,0 +1,3 @@
+Metti qui i file audio (mp3 o m4a) per la musica di Natale del calendario.
+Vengono suonati in ordine alfabetico: per scegliere l'ordine chiamali 01-..., 02-..., ecc.
+Se la cartella non contiene file audio, il calendario usa i brani predefiniti.

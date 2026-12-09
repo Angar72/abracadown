@@ -1100,6 +1100,10 @@ textarea{min-height:80px;resize:vertical}
     au.addEventListener('playing',function(){fails=0});
     au.addEventListener('error',function(){var tr=TR[cur];if(!triedOgg&&tr.ogg){triedOgg=true;au.src=tr.ogg;if(playing)go();return}if(++fails<TR.length){load(cur+1);if(playing)go()}});
     load(0);
+    // musica caricata da Toni: i file audio messi nella cartella media/musica del sito sostituiscono i brani predefiniti
+    try{fetch('https://api.github.com/repos/Angar72/abracadown/contents/media/musica',{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).then(function(l){
+      var my=(l||[]).filter(function(f){return f.type==='file'&&/\.(mp3|m4a|aac|ogg|wav)$/i.test(f.name)}).sort(function(a,b){return a.name.localeCompare(b.name)}).map(function(f){return {t:f.name.replace(/\.[^.]+$/,''),mp3:'media/musica/'+encodeURIComponent(f.name)}});
+      if(my.length){var was=playing&&!au.paused;TR=my;load(0);if(was)go()}}).catch(function(){})}catch(_){}
     function stop(){playing=false;au.pause();bp.textContent='🎵 Musica di Natale'}
     bp.onclick=function(e){if(playing){stop();if(e)try{localStorage.setItem('abracadown-xm-off','1')}catch(_){}return}if(e)try{localStorage.removeItem('abracadown-xm-off')}catch(_){}
       playing=true;bp.textContent='⏸ Pausa';go()};
