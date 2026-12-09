@@ -1109,6 +1109,10 @@ textarea{min-height:80px;resize:vertical}
       playing=true;bp.textContent='⏸ Pausa';go()};
     bn.onclick=function(){load(cur+1);if(playing)go()};
     lt.style.display='none';
+    // solo per l'amministratore: tasti per caricare o gestire le canzoni (cartella media/musica su GitHub)
+    if(MATCH_ID==='ADMIN'&&!card.querySelector('.xm-admin')){var box=bp.parentNode,ad=document.createElement('span');ad.className='xm-admin';ad.style.cssText='display:flex;gap:8px;flex-wrap:wrap;width:100%';
+      ad.innerHTML='<a class="xm-up" href="https://github.com/Angar72/abracadown/upload/main/media/musica" target="_blank" rel="noopener" style="font-weight:700;border-radius:99px;padding:6px 14px;background:#2e7d32;color:#fff;text-decoration:none">🎼 Cambia musica</a><a href="https://github.com/Angar72/abracadown/tree/main/media/musica" target="_blank" rel="noopener" style="font-weight:700;border-radius:99px;padding:6px 14px;background:rgba(255,255,255,.15);color:#fff;text-decoration:none">📂 Brani caricati</a><small style="width:100%;opacity:.8">Visibile solo a te. Le nuove canzoni partono 1–2 minuti dopo il caricamento.</small>';
+      box.appendChild(ad);lt.style.display='';au.addEventListener('playing',function(){lt.textContent='♪ '+TR[cur].t})}
     // la musica parte da sola al primo tocco sulla pagina (i telefoni non permettono di farla partire prima); chi la mette in pausa non la sente ripartire
     var off=false;try{off=localStorage.getItem('abracadown-xm-off')==='1'}catch(_){}
     window.xmUnlock=function(){try{var m=au.muted;au.muted=true;var q=au.play();if(q&&q.then)q.then(function(){if(!playing)au.pause();au.muted=m}).catch(function(){au.muted=m})}catch(_){}};
