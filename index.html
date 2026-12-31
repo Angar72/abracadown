@@ -964,6 +964,10 @@ textarea{min-height:80px;resize:vertical}
       '.xmas-scene.ny,.xmas-scene.ny>*{mix-blend-mode:normal!important}'+
       '.xmas-scene.ny .xs-vvid{top:0;bottom:auto;height:100vh;width:100vw;object-fit:cover;object-position:50% 40%;filter:brightness(.85);-webkit-mask-image:none;mask-image:none;mix-blend-mode:normal!important}'+
       '@media (max-aspect-ratio:1/1){.xmas-scene.ny{background:#060a1c}.xmas-scene.ny .xs-vvid{top:42%;left:-7.5vw;width:115vw;height:64.7vw;transform:translateY(-50%);object-fit:cover;object-position:50% 50%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 88%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 88%,transparent 100%)}}'+
+      '.xmas-scene.ny.front{z-index:9998;pointer-events:auto;background:#000}'+
+      '.xmas-scene.ny.front .xs-vvid{top:50%;left:0;width:100vw;height:100vh;transform:translateY(-50%);object-fit:contain;object-position:50% 50%;filter:none;-webkit-mask-image:none;mask-image:none}'+
+      '.ny-audio.front{z-index:9999;left:50%;right:auto;transform:translateX(-50%);bottom:calc(22% + env(safe-area-inset-bottom));font-size:17px;padding:12px 22px}'+
+      '.ny-close{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:9999;font:inherit;font-weight:700;border:0;border-radius:99px;padding:8px 14px;background:rgba(255,255,255,.9);color:#222;cursor:pointer}'+
       'body.ny27 .xs-sleigh,body.ny27 .xs-snowman,body.ny27 .xmas-sky{display:none!important}'+
       '.ny-audio{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;font:inherit;font-weight:700;border:0;border-radius:99px;padding:8px 14px;background:rgba(255,215,120,.92);color:#3a0a0d;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer}'+
       '.xs-vvid.wide{height:42.4vw;bottom:-1.1vw;object-fit:fill}'+
@@ -1006,6 +1010,16 @@ textarea{min-height:80px;resize:vertical}
         var nb=document.createElement('button');nb.type='button';nb.className='ny-audio';nb.textContent='🔊 Suoni della festa';document.body.appendChild(nb);
         var nyOn=false;nb.onclick=function(e){e.stopPropagation();nyOn=!nyOn;vs.forEach(function(v){v.muted=!nyOn;v.volume=1});if(window.xmDuck)window.xmDuck(nyOn);nb.textContent=nyOn?'🔇 Togli i suoni':'🔊 Suoni della festa';var a=vs[cur];if(a&&a.paused){var q=a.play();if(q&&q.catch)q.catch(function(){})}};
         vs.forEach(function(v){v.addEventListener('play',function(){v.muted=!nyOn})});
+        // 31/12 e 1/1: la prima volta del giorno il video va sopra il calendario, a tutto schermo, per un giro completo
+        var dd=new Date(),dk=dd.getFullYear()+'-'+(dd.getMonth()+1)+'-'+dd.getDate(),fk='abracadown-ny-front-'+dk,fseen=false;
+        try{fseen=localStorage.getItem(fk)==='1'}catch(_){}
+        if((dk==='2026-12-31'||dk==='2027-1-1')&&!fseen){
+          sc.classList.add('front');nb.classList.add('front');
+          var cb=document.createElement('button');cb.type='button';cb.className='ny-close';cb.textContent='✕ Vai al calendario';document.body.appendChild(cb);
+          var ends=0,closeF=function(){sc.classList.remove('front');nb.classList.remove('front');cb.remove();try{localStorage.setItem(fk,'1')}catch(_){}};
+          cb.onclick=function(e){e.stopPropagation();closeF()};
+          vs.forEach(function(v){v.addEventListener('ended',function(){if(sc.classList.contains('front')&&++ends>=3)closeF()})});
+        }
       }
       vs.forEach(function(v){v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','')});
       var kick=function(){var v=sc.querySelector('.xs-vvid:not([style*="opacity: 0"]):not([style*="opacity:0"])')||vs[0];if(v&&v.paused){var q=v.play&&v.play();if(q&&q.catch)q.catch(function(){})}};['touchend','pointerdown','click'].forEach(function(ev){document.addEventListener(ev,kick,{capture:true,passive:true})});document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});
